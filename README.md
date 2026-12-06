@@ -48,7 +48,7 @@ that was never flagged. v3 removes that class of bug.
 | --- | --- | --- |
 | [Heroscroll](https://heroscroll.com) | Kingdom Seeds (Compact + Cards, filters, groups), other pages with `#1234` kingdom references | PrimeVue virtual scroller; desktop/mobile duplicate cells handled |
 | [ROKSTATS](https://app.rokstats.online) | Seed ranking tables and any table with a `KD` column; `/kingdom/<id>` links | Only the `KD` column is read |
-| [Pro Kingdoms](https://beta.prokingdoms.com) | Kingdom Seeds (AG Grid) and any grid with a `kingdom` column | `row-id` is the kingdom; rank cells (`#3161`) are ignored |
+| [Pro Kingdoms](https://prokingdoms.com) | Kingdom Seeds (AG Grid) and any grid with a `kingdom` column | `row-id` is the kingdom; rank cells (`#3161`) are ignored. `beta.` and `www.` redirect to this host |
 | [StatsMaster DataHub](https://www.statsmasterdatahub.com) | Lost Kingdoms, KvK cards, kingdom chips (`title="KD 1026 · …"`) | Bounded re-scan after load |
 
 `rokmetrics.com` was dropped in v3: the domain no longer resolves. The other four
@@ -81,7 +81,7 @@ and whenever you press **Sync now** in the popup.
 | `storage` | Cache the parsed registry locally so pages never wait on the network |
 | `alarms` | Refresh the registry every 30 minutes in the background |
 | `https://docs.google.com/*` | Download the public CSV export of the registry |
-| `https://heroscroll.com/*`, `https://app.rokstats.online/*`, `https://beta.prokingdoms.com/*`, `https://www.statsmasterdatahub.com/*` | Read kingdom numbers on the supported stats pages and add the badge |
+| `https://heroscroll.com/*`, `https://app.rokstats.online/*`, `https://prokingdoms.com/*`, `https://beta.prokingdoms.com/*`, `https://www.statsmasterdatahub.com/*` | Read kingdom numbers on the supported stats pages and add the badge |
 
 There is no `tabs` permission request beyond messaging tabs the extension is
 already running in, no `<all_urls>`, no analytics, no remote code. `docs.google.com`

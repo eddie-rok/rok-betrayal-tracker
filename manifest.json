@@ -12,6 +12,7 @@
     "https://docs.google.com/*",
     "https://heroscroll.com/*",
     "https://app.rokstats.online/*",
+    "https://prokingdoms.com/*",
     "https://beta.prokingdoms.com/*",
     "https://www.statsmasterdatahub.com/*"
   ],
@@ -27,6 +28,7 @@
       "matches": [
         "https://heroscroll.com/*",
         "https://app.rokstats.online/*",
+        "https://prokingdoms.com/*",
         "https://beta.prokingdoms.com/*",
         "https://www.statsmasterdatahub.com/*"
       ],
