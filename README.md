@@ -6,6 +6,10 @@ evidence card on hover.
 
 **Version:** 3.0.0 · **Author:** Eddie (Alliance 15KL, Kingdom 2415)
 
+`main` carries the v3 rewrite described below; the 2.0 build remains in the git
+history. The repository root is itself the load-unpacked extension, and
+`tools/package.sh` produces the release zip.
+
 The registry is public and community-maintained: the extension shows what the
 record says, with a link to the report. It does not judge, rank or score kingdoms.
 
@@ -93,14 +97,17 @@ extension cannot read your Google Docs.
 ## Architecture
 
 ```
-manifest.json     MV3 manifest: 4 content-script hosts, storage + alarms
+manifest.json     MV3 manifest: 4 supported sites, storage + alarms
 background.js     Service worker: CSV fetch, RFC-4180 parser, index build,
                   chrome.storage cache, 30-minute alarm, popup message API
 content.js        Adapter registry + one injection engine:
                     collectCandidates() -> dedupe per (row, kingdom)
                     -> reconcile badges -> remove stale -> insert missing
 styles.css        Design tokens + badge + evidence-card styles (injected)
-popup.html/css/js Popup UI (320px): status, metrics, sync, enable, sites, version
+popup.html        Popup markup (320px)
+popup.css         Popup design tokens and layout
+popup.js          Popup behaviour: status, manual sync, enable toggle
+tools/package.sh  Builds dist/rok-betrayal-tracker-<version>.zip
 ```
 
 ### Data contract
