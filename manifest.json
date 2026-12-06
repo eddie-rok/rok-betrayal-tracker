@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "RoK Betrayal Tracker",
-  "version": "2.0",
+  "version": "3.0.0",
   "author": "Eddie (Alliance 15KL, Kingdom 2415)",
-  "description": "Flags untrustworthy kingdoms on RoK stat websites.",
+  "description": "Flags kingdoms listed in the community betrayal registry on Rise of Kingdoms statistics sites.",
   "permissions": [
     "storage",
     "alarms"
@@ -13,10 +13,10 @@
     "https://heroscroll.com/*",
     "https://app.rokstats.online/*",
     "https://beta.prokingdoms.com/*",
-    "https://rokmetrics.com/*",
     "https://www.statsmasterdatahub.com/*"
   ],
   "action": {
+    "default_title": "RoK Betrayal Tracker",
     "default_popup": "popup.html"
   },
   "background": {
@@ -28,13 +28,12 @@
         "https://heroscroll.com/*",
         "https://app.rokstats.online/*",
         "https://beta.prokingdoms.com/*",
-        "https://rokmetrics.com/*",
         "https://www.statsmasterdatahub.com/*"
       ],
       "js": ["content.js"],
       "css": ["styles.css"],
       "all_frames": true,
-      "run_at": "document_end"
+      "run_at": "document_idle"
     }
   ]
 }
