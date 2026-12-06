@@ -1,144 +1,191 @@
-# RoK Betrayal Tracker (Chrome Extension)
+# RoK Betrayal Tracker
 
-**Author:** Eddie (Alliance 15KL, Kingdom 2415)  
-**Version:** 2.0  
+A Chrome/Edge (Manifest V3) extension that flags kingdoms listed in the community
+betrayal registry directly on Rise of Kingdoms statistics sites, with a short
+evidence card on hover.
 
-A lightweight, automated Google Chrome Extension that cross-references active Rise of Kingdoms kingdom numbers against a centralized, public database of known KvK agreement violations and betrayals. 
+**Version:** 3.0.0 · **Author:** Eddie (Alliance 15KL, Kingdom 2415)
 
-Instead of manually verifying kingdom histories, this extension automatically injects visual alerts and tooltips directly into popular Rise of Kingdoms community statistic web platforms.
-
----
-
-## 🚀 Features
-
-* **Instant Visual Flag:** Highlights untrustworthy kingdoms with a styling that accurately depicts their behavior.
-* **Contextual Explanations:** Hover over flagged elements to see the official `Type of Betrayal` reason natively inside your browser.
-* **Zero Performance Lag:** Downloads and caches the centralized database locally in your browser storage once every 4 hours. Page rendering remains lightning-fast without hammering external network APIs.
-* **100% Client-Side:** No login required, no data collection, and completely open-source.
+The registry is public and community-maintained: the extension shows what the
+record says, with a link to the report. It does not judge, rank or score kingdoms.
 
 ---
 
-## 🔍 See It In Action
+## What changed in v3
 
-<!-- The Hero Demo GIF instantly captures attention -->
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/918e591d-2ea6-4f45-820e-aa8c25454a3b" alt="RoK Betrayal Tracker Demo" width="700px">
-</p>
+v2 matched four-digit numbers anywhere in the page and then marked the nodes it
+had touched. On a virtual-scrolled table that is a correctness bug: the row node
+is reused, the text changes underneath, and the emoji stays behind on a kingdom
+that was never flagged. v3 removes that class of bug.
 
-### 💡 Core Visual Features
-
-The extension seamlessly blends into your existing stat-checking workflow. Here is exactly what to look out for on supported platforms:
-
-| Feature | Visual Preview | How It Works |
-| :--- | :---: | :--- |
-| **Instant ID** | Poop Icon | Automatically scans the page DOM for kingdom IDs. If matched against the centralized CSV database, it injects a highly visible poop icon next to the kingdom number instantly. |
-| **Contextual Tooltips** | *(Hover over element)* | Hovering your mouse over any flagged kingdom element reveals a native browser tooltip displaying the verified **Type of Betrayal** reason fetched directly from the central repository. |
-| **No-Lag Integration** | ⚡ | Because the database is fully cached inside your local browser storage (`chrome.storage.local`), elements are evaluated in microseconds as the page loads—no loading spinners, no API delays. |
-
----
-
-## 📊 Supported RoK Platforms
-
-The extension actively listens and injects alert states onto the following community data hubs:
-* [Heroscroll](https://heroscroll.com)
-* [RoK Stats](https://app.rokstats.online)
-* [Pro Kingdoms](https://beta.prokingdoms.com)
-* [RoK Metrics](https://rokmetrics.com)
-* [StatsMaster DataHub](https://www.statsmasterdatahub.com)
-
----
-
-## ⚖️ Opt-Out Requests & Compliance Disclaimer
-
-This extension is built purely as a community-driven utility to aggregate public data for the convenience of players. However, we strictly respect the data ownership of third parties and the platform boundaries of website owners.
-
-### 🛑 For Data Owners (TKC, Fleisch)
-The database pulled by this extension relies entirely on publicly broadcasted records. If the coordinators, managers, or authorized owners of the TKC/Fleisch registries do not want their public data streams indexed or utilized by this extension, please contact us by opening a **GitHub Issue** or reaching out directly on Discord. We will immediately remove the source endpoint from the code.
-
-### 🌐 For Website Administrators (Heroscroll, RoK Stats, etc.)
-We appreciate the incredible tools you have built for the RoK community and have no intention of disrupting your platforms. If you are an administrator or developer for any of the supported statistics websites and you prefer that this extension **does not run** on your domain:
-1. Please contact us via a **GitHub Issue** or direct community message.
-2. We will immediately strip your domain from the `manifest.json` match arrays in the next deployment.
+- **Badges are anchored to data, not to text leaves.** Each badge carries
+  `data-rok-badge-for="<kingdom>"`. Before every scan, every badge is revalidated
+  against the kingdom currently rendered next to it; anything that no longer
+  matches is removed. Nothing is ever marked "already handled" on a host node.
+- **Per-site adapters** instead of one global selector sweep. A bare kingdom
+  number is only read from a cell whose header, ARIA label or grid column says
+  `kingdom`/`kd`. Rank, power, date and KvK-id columns are never read.
+- **No layout mutations.** The badge is its own inline element inserted after the
+  kingdom text. Host elements get no `display`, no classes, no attributes.
+- **One badge per kingdom per row.** Desktop/mobile duplicate cells are detected
+  and only the visible copy is badged.
+- **Virtual-scroller aware.** Scroll (capture phase), mutation, filter, sort,
+  tab and view-mode changes all trigger revalidation; a bounded heartbeat covers
+  SPAs that keep painting after load.
+- **Quote-safe CSV parser** that handles multiline `Raw Content` cells, doubled
+  quotes and CRLF.
+- **New popup**: sync status, last sync time, kingdoms and reports tracked,
+  manual sync, on/off switch, supported sites, version and a visible error state.
+- **New tooltip**: a compact evidence card (kingdom, report type, source, date,
+  evidence link), fixed-positioned, flips and clamps inside the viewport,
+  keyboard accessible, closes on `Escape`.
 
 ---
 
-## 🔒 Security & Privacy: Understanding Extension Permissions
+## Supported sites
 
-When installing any browser extension, it is critical to know exactly which websites it can see and interact with. Many extensions request broad, sweeping permissions (like "Read and change all your data on all websites"), which means they can run in the background while you access sensitive pages like your bank account, personal emails, or password managers. 
+| Site | Pages covered | Notes |
+| --- | --- | --- |
+| [Heroscroll](https://heroscroll.com) | Kingdom Seeds (Compact + Cards, filters, groups), other pages with `#1234` kingdom references | PrimeVue virtual scroller; desktop/mobile duplicate cells handled |
+| [ROKSTATS](https://app.rokstats.online) | Seed ranking tables and any table with a `KD` column; `/kingdom/<id>` links | Only the `KD` column is read |
+| [Pro Kingdoms](https://beta.prokingdoms.com) | Kingdom Seeds (AG Grid) and any grid with a `kingdom` column | `row-id` is the kingdom; rank cells (`#3161`) are ignored |
+| [StatsMaster DataHub](https://www.statsmasterdatahub.com) | Lost Kingdoms, KvK cards, kingdom chips (`title="KD 1026 · …"`) | Bounded re-scan after load |
 
-This extension is built with a strict **Least Privilege** philosophy. It is hardcoded to be completely blind to 99.9% of the internet.
+`rokmetrics.com` was dropped in v3: the domain no longer resolves. The other four
+hosts were re-checked and all respond.
 
-### 🚫 Restricted Web Access
-This extension **cannot** read, log, or interact with any website other than the specific Rise of Kingdoms community platforms listed above. 
-* It does **not** track your browsing history.
-* It does **not** inject code into Discord, Google Search, or any non-RoK website.
-* If you are on any domain not explicitly listed in our configuration, the extension completely idles and executes zero code.
-
-### 🔍 How You Can Verify This Yourself
-Because this project is entirely open-source, you do not have to take our word for it. You can verify exactly where this extension is allowed to run in less than 30 seconds:
-
-1. Open the `manifest.json` file in this repository.
-2. Locate the `"host_permissions"` and `"matches"` arrays. 
-3. You will see that it strictly limits network traffic to:
-   * The specific RoK stat sites (like `heroscroll.com` and `rokstats.online`) so it can highlight kingdoms on your screen.
-   * `https://docs.google.com/*` which is used **strictly in the background** so the extension can download the public database CSV file.
-
-Google Chrome strictly enforces these rules at the browser level. Because `docs.google.com` is not in the `"matches"` array for content scripts, the extension is completely blind and cannot read or touch your screen if you visit your personal Google Docs or Google Drive.
+Pages behind a login (for example Heroscroll kingdom detail pages and the
+governor dashboard) cannot be exercised without an account; they are listed as
+untested in the release notes rather than claimed.
 
 ---
 
-## 🛠️ How It Works (Data Architecture)
+## Install (developer mode)
 
-1. **Centralized Source:** The official dataset is actively managed and updated inside a centralized database.
-2. **Public Endpoint:** The database is published to the web as a public CSV stream:  
-   `https://docs.google.com/spreadsheets/d/e/2PACX-1vRzdxQXM2KaQOr1tqI6smfQYfCD93CIYDVB-Lh937YV7I6aVUMEPAhi3m_q3bfuZjdmDT4IbPk5rJTM/pub?output=csv`
-3. **Background Caching (`background.js`):** Upon installation (and recurring every 4 hours using Chrome Alarms), the extension fetches this CSV file, parses the data rows cleanly, and stores it within `chrome.storage.local`.
-4. **DOM Injections (`content.js`):** When you navigate to a supported stats platform, the content script checks the local cache instantly and applies warning overlays via `styles.css`.
+1. Download the release zip, or this repository as a ZIP, and extract it.
+2. Open `chrome://extensions/` (or `edge://extensions/`).
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select the folder containing `manifest.json`.
+5. Open a supported site — flagged kingdoms get a small badge after the kingdom
+   number. Hover it, or focus it with `Tab` and press `Enter`, for the evidence.
 
----
-
-## 📦 Local Installation Guide (Developer Mode)
-
-Until this extension is published directly to the Chrome Web Store, you can run it locally:
-
-1. **Download the Repository:** Click `Code` -> `Download ZIP` on this GitHub page, and extract it somewhere safe on your computer.
-2. **Open Extension Management:** Open Google Chrome and navigate to `chrome://extensions/`.
-3. **Enable Developer Mode:** Toggle the **Developer mode** switch in the top-right corner of the page.
-4. **Load the Unpacked Project:** Click **Load unpacked** in the top-left corner.
-5. **Select Folder:** Select the root directory containing your `manifest.json`, `background.js`, and `content.js` files.
-6. **Done!** The tracker icon will now appear in your extension tray.
+The extension syncs the registry on install, on browser start, every 30 minutes,
+and whenever you press **Sync now** in the popup.
 
 ---
 
-## 🔧 How to Turn Off the Extension (Temporarily or Permanently)
+## Permissions, and why each one exists
 
-If you are using these statistics websites for work where layout spacing needs to be pristine, or if you simply want to pause the tracker without uninstalling it, Google Chrome gives you native control over when and where the extension runs.
+| Permission | Why |
+| --- | --- |
+| `storage` | Cache the parsed registry locally so pages never wait on the network |
+| `alarms` | Refresh the registry every 30 minutes in the background |
+| `https://docs.google.com/*` | Download the public CSV export of the registry |
+| `https://heroscroll.com/*`, `https://app.rokstats.online/*`, `https://beta.prokingdoms.com/*`, `https://www.statsmasterdatahub.com/*` | Read kingdom numbers on the supported stats pages and add the badge |
 
-### Method 1: Turn Off the Extension for One Specific Website
-If you want the extension to work on Heroscroll but want to disable it entirely on RoKMetrics:
-1. Navigate to the website where you want to disable it (e.g., `rokmetrics.com`).
-2. Click the **Extensions puzzle piece icon** 🧩 in the top-right corner of your browser.
-3. Click the **three dots** next to **RoK Betrayal Tracker**.
-4. Hover over **This can read and change site data** and change the setting from *On all sites* or *On this site* to **When you click the extension**.
-5. Refresh the page. The extension is now completely blocked from running on that domain unless you manually click its icon.
-
-### Method 2: Toggle the Entire Extension Off (Temporarily)
-If you want to pause the tracker across all websites without deleting it:
-1. Open a new tab and go to `chrome://extensions/`.
-2. Locate the card for **RoK Betrayal Tracker**.
-3. Toggle the blue switch in the bottom-right corner of the card to **Off**.
-4. Toggle it back to **On** whenever you are ready to track KvK betrayals again.
+There is no `tabs` permission request beyond messaging tabs the extension is
+already running in, no `<all_urls>`, no analytics, no remote code. `docs.google.com`
+is a host permission only — it is not in the content-script matches, so the
+extension cannot read your Google Docs.
 
 ---
 
-## 📁 Repository Structure
+## Architecture
 
-```text
-├── manifest.json       # Extension configuration, permissions, and host match targets
-├── background.js       # Background service worker handling the 4-hour CSV sync/caching
-├── content.js          # Injected logic responsible for scraping and highlighting DOM profiles
-├── popup.html          # Extension popover UI panel
-├── popup.js            # Interactive popup event handlers
-└── styles.css          # Injected visual warning indicators and tooltip layouts
+```
+manifest.json     MV3 manifest: 4 content-script hosts, storage + alarms
+background.js     Service worker: CSV fetch, RFC-4180 parser, index build,
+                  chrome.storage cache, 30-minute alarm, popup message API
+content.js        Adapter registry + one injection engine:
+                    collectCandidates() -> dedupe per (row, kingdom)
+                    -> reconcile badges -> remove stale -> insert missing
+styles.css        Design tokens + badge + evidence-card styles (injected)
+popup.html/css/js Popup UI (320px): status, metrics, sync, enable, sites, version
+```
 
+### Data contract
 
+The sheet and its published CSV URL are unchanged. Columns:
+
+`Kingdom`, `Type`, `Source`, `Link`, `Reported On`, `Raw Content` (+ trailing
+empty columns). The extension parses by header name with positional fallback, and
+keeps `Raw Content` in storage for future use; the UI renders only the first five.
+Rows whose kingdom cell is not a 3–4 digit number are skipped and counted.
+
+Shape in `chrome.storage.local`:
+
+```js
+betrayalData = {
+  "3213": [
+    { type, source, link, reportedOn, rawContent } // newest first
+  ]
+}
+meta = { lastSyncAt, lastSyncAttemptAt, lastSyncReason,
+         kingdomCount, rowCount, skippedRows, lastError }
+```
+
+### Badge lifecycle
+
+1. A scan collects `{ element, kingdom, row, quality }` candidates from the
+   adapter for the current host, plus a conservative generic pass.
+2. Candidates are grouped by row element and kingdom; only visible copies are
+   kept, so the desktop/mobile duplicate pair yields one badge.
+3. Every existing badge is checked: anchor still connected, still visible, anchor
+   still resolves to the same kingdom, and still flagged. Failures are removed.
+4. Missing badges are inserted as the next sibling of the kingdom element.
+5. Scans are debounced and run on scroll, mutation, click/change, resize and
+   visibility change.
+
+---
+
+## Troubleshooting
+
+**No badges on a supported site.**
+Open the popup. If it says *Waiting for first sync* or *Sync failed*, press
+**Sync now**. A failed sync keeps the last good cache; the popup shows the error.
+
+**A badge sits next to the wrong kingdom.**
+That was the v2 virtual-scroller bug. Update to v3.0.0 and reload the page.
+If it still happens, open an issue with the site, the row, and the kingdom shown.
+
+**Badges are missing on a page that shows kingdoms.**
+The page may render kingdom numbers in a shape no adapter recognises yet (for
+example inside a canvas, or behind a login). Open an issue with the URL and a
+screenshot; adapters live in `content.js` as `collect<Site>` functions.
+
+**Layout looks different on a stats site.**
+v3 never sets layout properties on host elements. Disable the extension on that
+site temporarily and compare — if the layout differs, open an issue.
+
+**Turning it off.**
+Use the popup switch to hide all badges instantly, or use Chrome's own
+*Extensions → RoK Betrayal Tracker → This can read and change site data* menu to
+restrict it to "when you click the extension".
+
+---
+
+## Opt-out and compliance
+
+- **Registry owners (TKC, Fleisch):** if you do not want this public data
+  stream consumed, open a GitHub issue or reach out on Discord and the source
+  endpoint is removed.
+- **Site owners:** if you prefer the extension not run on your domain, open a
+  GitHub issue and the host is removed from `manifest.json`, the content-script
+  matches and this README in the same change.
+
+## Development
+
+```bash
+# syntax checks
+node --check content.js && node --check background.js && node --check popup.js
+
+# build the load-unpacked zip
+bash tools/package.sh
+```
+
+No build step is required to load the extension; the repository root *is* the
+unpacked extension.
+
+## License
+
+See [LICENSE](LICENSE).
