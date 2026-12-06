@@ -1,43 +1,230 @@
-/* Maintain normal text configurations */
-.rok-flagged {
-  display: table-cell !important;
+/*!
+ * RoK Betrayal Tracker — injected styles (v3)
+ *
+ * Two surfaces only: the badge and the evidence tooltip. Everything is
+ * scoped under .rok-* and reset with `all`, so host pages cannot leak
+ * typography or box model into our UI, and our UI never mutates host
+ * layout. Design tokens live on the surfaces themselves.
+ */
+
+.rok-badge,
+.rok-tip {
+  /* spacing */
+  --rok-space-1: 4px;
+  --rok-space-2: 8px;
+  --rok-space-3: 12px;
+  /* radii */
+  --rok-radius-sm: 6px;
+  --rok-radius-md: 10px;
+  --rok-radius-lg: 12px;
+  /* dark-first palette */
+  --rok-accent: #f0a13c;
+  --rok-accent-strong: #ffb85c;
+  --rok-accent-soft: rgba(240, 161, 60, 0.14);
+  --rok-accent-line: rgba(240, 161, 60, 0.34);
+  --rok-surface: #1b1e24;
+  --rok-surface-raised: #23262e;
+  --rok-text: #eceef2;
+  --rok-muted: #9aa1ad;
+  --rok-border: #30353f;
+  --rok-shadow: 0 14px 34px rgba(4, 6, 10, 0.5), 0 2px 6px rgba(4, 6, 10, 0.35);
+  /* type */
+  --rok-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Configured to flow natively as an inline word boundaries item */
-.rok-poop-badge {
-  cursor: help !important;
-  margin-left: 6px !important;
-  display: inline-block !important; 
-  vertical-align: middle !important;
-  font-size: 14px !important;
-  user-select: none !important;
-  line-height: 1 !important;
+/* ------------------------------------------------------------------ *
+ * Badge — inline, no display or layout property on the host element
+ * ------------------------------------------------------------------ */
+
+.rok-badge {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 18px;
+  block-size: 18px;
+  margin-inline-start: var(--rok-space-1);
+  vertical-align: middle;
+  border-radius: var(--rok-radius-sm);
+  background: var(--rok-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--rok-accent-line);
+  cursor: pointer;
+  user-select: none;
+  line-height: 1;
+  font-size: 11px;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 
-/* Standalone canvas overlay layout configuration layer */
-.rok-global-canvas-tooltip {
+.rok-badge:hover,
+.rok-badge:focus-visible {
+  background: rgba(240, 161, 60, 0.24);
+  box-shadow: inset 0 0 0 1px var(--rok-accent), 0 0 0 2px rgba(240, 161, 60, 0.18);
+}
+
+.rok-badge:focus-visible {
+  outline: 2px solid var(--rok-accent);
+  outline-offset: 1px;
+}
+
+.rok-badge__glyph {
+  display: block;
+  font-size: 11px;
+  transform: translateY(-0.5px);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Tooltip — fixed portal on document.body
+ * ------------------------------------------------------------------ */
+
+.rok-tip {
+  all: initial;
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 2147483647;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: block;
+  inline-size: max-content;
+  max-inline-size: 272px;
+  min-inline-size: 208px;
+  padding: var(--rok-space-3);
+  border: 1px solid var(--rok-border);
+  border-radius: var(--rok-radius-lg);
+  background: var(--rok-surface);
+  box-shadow: var(--rok-shadow);
+  color: var(--rok-text);
+  font-family: var(--rok-font);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: start;
+  white-space: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: auto;
+}
+
+.rok-tip[hidden] {
   display: none;
-  position: absolute !important;
-  background-color: #161616 !important;
-  color: #ffffff !important;
-  padding: 12px 14px !important;
-  border-radius: 8px !important;
-  box-shadow: 0px 12px 32px rgba(0,0,0,0.7) !important;
-  width: 252px !important;
-  white-space: normal !important; 
-  z-index: 2147483647 !important; /* Forces layout context above ALL outer dashboard framing wrappers */
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  font-size: 12px !important;
-  line-height: 1.4 !important;
-  border: 1px solid #3a3a3a !important;
-  pointer-events: auto !important; /* Enables interaction with internal hypermedia link points */
-  text-align: left !important;
 }
 
-.rok-global-canvas-tooltip a {
-  transition: opacity 0.2s ease;
+.rok-tip * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
 }
 
-.rok-global-canvas-tooltip a:hover {
-  opacity: 0.8 !important;
+.rok-tip__head {
+  display: flex;
+  align-items: center;
+  gap: var(--rok-space-2);
+}
+
+.rok-tip__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: var(--rok-radius-sm);
+  background: var(--rok-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--rok-accent-line);
+  font-size: 12px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.rok-tip__title {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--rok-text);
+}
+
+.rok-tip__list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--rok-space-1) var(--rok-space-3);
+  margin-block-start: var(--rok-space-3);
+  padding-block-start: var(--rok-space-3);
+  border-block-start: 1px solid var(--rok-border);
+}
+
+.rok-tip__list dt {
+  color: var(--rok-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-block-start: 1px;
+}
+
+.rok-tip__list dd {
+  color: var(--rok-text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.rok-tip__more {
+  margin-block-start: var(--rok-space-2);
+  color: var(--rok-muted);
+  font-size: 11px;
+}
+
+.rok-tip__link {
+  display: block;
+  margin-block-start: var(--rok-space-3);
+  padding-block-start: var(--rok-space-2);
+  border-block-start: 1px solid var(--rok-border);
+  color: var(--rok-accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rok-tip__link:hover,
+.rok-tip__link:focus-visible {
+  color: var(--rok-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  outline: none;
+}
+
+/* Light host pages */
+.rok-tip[data-theme="light"] {
+  --rok-surface: #ffffff;
+  --rok-text: #1a1d23;
+  --rok-muted: #6b7380;
+  --rok-border: #e2e5ea;
+  --rok-accent: #b46a10;
+  --rok-accent-strong: #8f5409;
+  --rok-accent-soft: rgba(180, 106, 16, 0.1);
+  --rok-accent-line: rgba(180, 106, 16, 0.28);
+  --rok-shadow: 0 12px 30px rgba(16, 20, 28, 0.16), 0 2px 6px rgba(16, 20, 28, 0.08);
+}
+
+@media (prefers-color-scheme: light) {
+  .rok-tip:not([data-theme="dark"]) {
+    --rok-surface: #ffffff;
+    --rok-text: #1a1d23;
+    --rok-muted: #6b7380;
+    --rok-border: #e2e5ea;
+    --rok-accent: #b46a10;
+    --rok-accent-strong: #8f5409;
+    --rok-accent-soft: rgba(180, 106, 16, 0.1);
+    --rok-accent-line: rgba(180, 106, 16, 0.28);
+    --rok-shadow: 0 12px 30px rgba(16, 20, 28, 0.16), 0 2px 6px rgba(16, 20, 28, 0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rok-badge {
+    transition: none;
+  }
 }
