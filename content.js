@@ -93,7 +93,15 @@
    * Deep DOM access (open shadow roots + same-origin iframes)
    * ------------------------------------------------------------------ */
 
+  let rootsCache = null;
+  let rootsCacheAt = 0;
+
   function deepRoots() {
+    // Walking every element of a stats table is not free; the root list only
+    // changes when a frame or shadow host is attached, so cache it briefly.
+    const now = performance.now();
+    if (rootsCache && now - rootsCacheAt < 4000) return rootsCache;
+
     const roots = [document];
     const queue = [document];
     let guard = 0;
@@ -124,6 +132,8 @@
         }
       }
     }
+    rootsCache = roots;
+    rootsCacheAt = now;
     return roots;
   }
 
